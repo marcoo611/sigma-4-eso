@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sigma 4º · Matemáticas B (4º ESO)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0f1115;
+      --bg-card: #171a21;
+      --bg-elevated: #1e232d;
+      --border: #262b36;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-cyan: #38bdf8;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e3442;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #40485c;
+    }
+
+    .math-box {
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.08) 0%, rgba(56, 189, 248, 0.04) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      border-radius: 0.75rem;
+      font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif;
+      letter-spacing: 0.02em;
+    }
+
+    .example-box {
+      background-color: #12151c;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 0.75rem;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2rem;
+      line-height: 1.1;
+      font-size: 0.92em;
+    }
+    .frac .num {
+      border-bottom: 1px solid currentColor;
+      padding: 0 0.25rem 0.08rem;
+    }
+    .frac .den {
+      padding: 0.08rem 0.25rem 0;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header fijo con barra de progreso global -->
+  <header class="sticky top-0 z-40 border-b border-[#262b36] bg-[#0f1115]/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg bg-[#171a21] border border-[#262b36] text-[#f1f5f9] hover:border-[#6366f1] transition" aria-label="Abrir menú">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6366f1] to-[#38bdf8] flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-indigo-500/20">
+              Σ
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none text-[#f1f5f9]">Sigma 4º</h1>
+              <p class="text-[11px] sm:text-xs text-[#94a3b8] mt-0.5">Matemáticas B · 4º de la ESO</p>
+            </div>
+          </div>
+        </div>
+        <button id="resetProgressBtnMobile" class="md:hidden text-xs text-[#94a3b8] hover:text-[#ef4444] transition px-2 py-1 rounded border border-[#262b36] bg-[#171a21]">
+          Reiniciar
+        </button>
+      </div>
+
+      <!-- Barra de progreso global -->
+      <div class="flex-1 md:max-w-lg flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[#94a3b8] font-medium" id="progressLabel">0 / 5 apartados superados · 0%</span>
+          <span class="text-[#38bdf8] font-semibold" id="progressPercent">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[#171a21] border border-[#262b36] overflow-hidden">
+          <div id="globalProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#6366f1] to-[#10b981] transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2">
+        <button id="resetProgressBtn" class="text-xs font-medium text-[#94a3b8] hover:text-[#ef4444] hover:border-[#ef4444]/50 transition px-3 py-1.5 rounded-lg border border-[#262b36] bg-[#171a21]">
+          Reiniciar progreso
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout principal -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex relative">
+    <!-- Overlay móvil -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-[105px] lg:top-[69px] left-0 z-30 w-72 shrink-0 h-[calc(100vh-105px)] lg:h-[calc(100vh-69px)] bg-[#0f1115] border-r border-[#262b36] p-4 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="mb-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8] px-2">Temario · 5 Apartados</p>
+      </div>
+      <nav id="topicNav" class="flex flex-col gap-2">
+        <!-- Renderizado por JS -->
+      </nav>
+
+      <div class="mt-6 p-3.5 rounded-xl bg-[#171a21] border border-[#262b36]">
+        <p class="text-xs font-semibold text-[#f1f5f9] mb-1">Regla de evaluación</p>
+        <p class="text-xs text-[#94a3b8] leading-relaxed">
+          Cada apartado tiene <strong class="text-[#f1f5f9]">10 páginas de teoría</strong> y un <strong class="text-[#f1f5f9]">Test Final</strong> de 10 preguntas. Necesitas un <strong class="text-[#10b981]">5/10 o más</strong> para aprobar y avanzar en la barra global.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+      <div id="contentContainer" class="max-w-4xl mx-auto">
+        <!-- Renderizado dinámicamente por JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal de confirmación para reiniciar progreso (sin usar confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#171a21] border border-[#262b36] p-6 shadow-2xl fade-in">
+      <h3 class="text-lg font-bold text-[#f1f5f9]">¿Reiniciar todo el progreso?</h3>
+      <p class="text-sm text-[#94a3b8] mt-2 leading-relaxed">
+        Se borrarán las notas guardadas y el estado de todos los exámenes aprobados en este navegador. Esta acción no se puede deshacer.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-lg text-sm font-medium text-[#f1f5f9] bg-[#1e232d] border border-[#262b36] hover:bg-[#262b36] transition">
+          Cancelar
+        </button>
+        <button id="confirmResetBtn" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#ef4444] hover:bg-red-600 transition">
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATOS COMPLETOS: 5 APARTADOS x (10 PÁGINAS DE TEORÍA + 10 PREGUNTAS TEST)
+    // =========================================================================
+    const TOPICS = [
+      {
+        id: 'numeros',
+        number: 1,
+        title: 'Números y Logaritmos',
+        subtitle: 'Reales, intervalos, radicales, potencias y logaritmos',
+        icon: '√',
+        pages: [
+          {
+            title: 'Clasificación de los números reales',
+            explanation: 'El conjunto de los números reales (ℝ) reúne a todos los números racionales (ℚ) e irracionales (𝕀). A su vez, dentro de los racionales están los enteros (ℤ) y los naturales (ℕ). Todo número real puede representarse en la recta real.',
+            formula: 'ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ &nbsp;&nbsp;|&nbsp;&nbsp; 𝕀 = ℝ − ℚ &nbsp;&nbsp;|&nbsp;&nbsp; Ejemplo irracional: √2, π, e',
+            exampleTitle: 'Clasifica los siguientes números',
+            exampleSteps: [
+              '<strong>−4</strong>: Es entero negativo → pertenece a ℤ, ℚ y ℝ.',
+              '<strong>3/5 = 0,6</strong>: Decimal exacto → pertenece a ℚ y ℝ.',
+              '<strong>√7 ≈ 2,6457…</strong>: Decimal infinito no periódico → pertenece a 𝕀 y ℝ.',
+              '<strong>√9 = 3</strong>: Aunque tenga raíz, su valor exacto es natural → ℕ, ℤ, ℚ y ℝ.'
+            ]
+          },
+          {
+            title: 'Intervalos y semirrectas',
+            explanation: 'Un intervalo es un subconjunto continuo de la recta real. Se usa paréntesis ( ) o punto hueco cuando el extremo NO pertenece al intervalo, y corchete [ ] o punto relleno cuando SÍ pertenece.',
+            formula: '(a, b) = {x ∈ ℝ : a < x < b} &nbsp;&nbsp;|&nbsp;&nbsp; [a, b] = {x ∈ ℝ : a ≤ x ≤ b} &nbsp;&nbsp;|&nbsp;&nbsp; [a, +∞) = {x ∈ ℝ : x ≥ a}',
+            exampleTitle: 'Representación e intersección',
+            exampleSteps: [
+              'Dado <strong>A = [−2, 5)</strong> y <strong>B = (1, 7]</strong>:',
+              'La intersección <strong>A ∩ B</strong> contiene los elementos comunes: <strong>(1, 5)</strong>.',
+              'La unión <strong>A ∪ B</strong> agrupa todos los elementos de ambos: <strong>[−2, 7]</strong>.'
+            ]
+          },
+          {
+            title: 'Error absoluto y relativo',
+            explanation: 'Al aproximar un número real (por redondeo o truncamiento), cometemos un error. El error absoluto mide la diferencia en valor absoluto; el relativo mide esa diferencia respecto al valor real (en tanto por uno o %).',
+            formula: 'Eₐ = |Valor real − Valor aproximado| &nbsp;&nbsp;|&nbsp;&nbsp; Eᵣ = Eₐ / |Valor real|',
+            exampleTitle: 'Aproximación de π',
+            exampleSteps: [
+              'Aproximamos π ≈ 3,14159 por <strong>3,14</strong>.',
+              'Error absoluto: Eₐ = |3,14159 − 3,14| = <strong>0,00159</strong>.',
+              'Error relativo: Eᵣ = 0,00159 / 3,14159 ≈ <strong>0,00051 = 0,051%</strong>.'
+            ]
+          },
+          {
+            title: 'Notación científica',
+            explanation: 'Permite escribir números muy grandes o muy pequeños en la forma a · 10ⁿ, donde 1 ≤ |a| < 10 y n es un número entero. Es fundamental para cálculos científicos y operaciones rápidas.',
+            formula: 'a · 10ⁿ &nbsp;&nbsp;con&nbsp;&nbsp; 1 ≤ |a| < 10, &nbsp; n ∈ ℤ',
+            exampleTitle: 'Suma y producto en notación científica',
+            exampleSteps: [
+              '<strong>Producto:</strong> (3 · 10⁴) · (2,5 · 10⁻²) = (3 · 2,5) · 10⁴⁻² = <strong>7,5 · 10²</strong>.',
+              '<strong>Suma:</strong> 4 · 10⁵ + 3 · 10⁴ = 4 · 10⁵ + 0,3 · 10⁵ = <strong>4,3 · 10⁵</strong>.'
+            ]
+          },
+          {
+            title: 'Potencias de exponente entero y fraccionario',
+            explanation: 'Las potencias de exponente negativo invierten la base, y las potencias de exponente fraccionario equivalen a radicales. Mantienen todas las propiedades clásicas de producto, cociente y potencia de potencia.',
+            formula: 'a⁻ⁿ = 1 / aⁿ &nbsp;&nbsp;|&nbsp;&nbsp; a^(m/n) = ⁿ√(aᵐ) &nbsp;&nbsp;|&nbsp;&nbsp; aᵐ · aⁿ = aᵐ⁺ⁿ',
+            exampleTitle: 'Simplifica la expresión',
+            exampleSteps: [
+              'Calculamos <strong>27^(2/3) · 3⁻²</strong>.',
+              'Pasamos 27 a base 3: (3³)^(2/3) · 3⁻² = 3² · 3⁻².',
+              'Sumamos exponentes: 3⁰ = <strong>1</strong>.'
+            ]
+          },
+          {
+            title: 'Radicales: simplificación y extracción de factores',
+            explanation: 'Dos radicales son equivalentes si al pasarlos a potencia fraccionaria se obtiene la misma fracción. Podemos extraer factores de una raíz dividiendo el exponente del factor entre el índice de la raíz.',
+            formula: 'ⁿ√(aⁿ · b) = a · ⁿ√b &nbsp;&nbsp;|&nbsp;&nbsp; ⁿ√(aᵐ) = ⁿ·ᵏ√(aᵐ·ᵏ)',
+            exampleTitle: 'Extrae factores de √72',
+            exampleSteps: [
+              'Factorizamos 72 = 2³ · 3².',
+              'Agrupamos parejas para raíz cuadrada: √(2² · 2 · 3²).',
+              'Extraemos un 2 y un 3: 2 · 3 · √2 = <strong>6√2</strong>.'
+            ]
+          },
+          {
+            title: 'Operaciones con radicales',
+            explanation: 'Solo se pueden sumar o restar radicales semejantes (mismo índice y mismo radicando). Para multiplicar o dividir radicales con distinto índice, primero se reducen a índice común usando el m.c.m. de los índices.',
+            formula: 'a√c + b√c = (a + b)√c &nbsp;&nbsp;|&nbsp;&nbsp; ⁿ√a · ⁿ√b = ⁿ√(a · b)',
+            exampleTitle: 'Reduce y opera',
+            exampleSteps: [
+              '<strong>√50 − √18 + √8</strong>',
+              'Extraemos factores: 5√2 − 3√2 + 2√2.',
+              'Sumamos coeficientes: (5 − 3 + 2)√2 = <strong>4√2</strong>.'
+            ]
+          },
+          {
+            title: 'Racionalización de denominadores',
+            explanation: 'Racionalizar consiste en eliminar las raíces del denominador de una fracción multiplicando numerador y denominador por una expresión adecuada (la misma raíz, o el conjugado si hay suma/resta de raíces cuadradas).',
+            formula: 'a / √b = (a√b) / b &nbsp;&nbsp;|&nbsp;&nbsp; Conjugado de (√a + √b) es (√a − √b)',
+            exampleTitle: 'Racionaliza 6 / (√5 − √2)',
+            exampleSteps: [
+              'Multiplicamos arriba y abajo por el conjugado <strong>(√5 + √2)</strong>.',
+              'En el denominador aplicamos suma por diferencia: (√5)² − (√2)² = 5 − 2 = 3.',
+              'Resultado: 6(√5 + √2) / 3 = <strong>2(√5 + √2)</strong>.'
+            ]
+          },
+          {
+            title: 'Definición de logaritmo',
+            explanation: 'El logaritmo en base a de un número x (con a > 0, a ≠ 1 y x > 0) es el exponente y al que hay que elevar la base a para obtener x. Cuando la base es 10 se escribe log(x), y cuando es e se escribe ln(x).',
+            formula: 'logₐ(x) = y &nbsp;⇔&nbsp; aʸ = x &nbsp;&nbsp;|&nbsp;&nbsp; logₐ(1) = 0 &nbsp;&nbsp;|&nbsp;&nbsp; logₐ(a) = 1',
+            exampleTitle: 'Calcula por definición',
+            exampleSteps: [
+              '<strong>log₂(32)</strong>: buscamos y tal que 2ʸ = 32 = 2⁵ → <strong>y = 5</strong>.',
+              '<strong>log₃(1/9)</strong>: buscamos y tal que 3ʸ = 1/9 = 3⁻² → <strong>y = −2</strong>.'
+            ]
+          },
+          {
+            title: 'Propiedades de los logaritmos y cambio de base',
+            explanation: 'Las propiedades logarítmicas transforman productos en sumas, cocientes en restas y potencias en multiplicaciones. La fórmula de cambio de base permite calcular cualquier logaritmo con la calculadora.',
+            formula: 'log(A·B) = log A + log B &nbsp;|&nbsp; log(A/B) = log A − log B &nbsp;|&nbsp; log(Aⁿ) = n·log A &nbsp;|&nbsp; logₐ(b) = log(b)/log(a)',
+            exampleTitle: 'Desarrolla log₂(x³ · √y / 4)',
+            exampleSteps: [
+              'Separamos producto y cociente: log₂(x³) + log₂(y^(1/2)) − log₂(4).',
+              'Bajamos exponentes y calculamos log₂(4) = 2:',
+              'Resultado: <strong>3·log₂(x) + ½·log₂(y) − 2</strong>.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: '¿A qué conjunto numérico más pequeño pertenece el número −√16?', options: ['Naturales (ℕ)', 'Enteros (ℤ)', 'Irracionales (𝕀)', 'Racionales no enteros'], answer: 1, exp: '−√16 = −4, que es un número entero negativo (ℤ).' },
+          { q: '¿Cuál es la intersección de los intervalos [−1, 4) y (2, 6]?', options: ['[−1, 6]', '(2, 4)', '[2, 4]', '(−1, 2)'], answer: 1, exp: 'Los valores que están en ambos intervalos a la vez son los mayores que 2 (sin incluirlo) y menores que 4 (sin incluirlo): (2, 4).' },
+          { q: 'El resultado de 3² · 3⁻⁵ es:', options: ['3³', '3⁻¹⁰', '1/27', '−27'], answer: 2, exp: 'Se suman los exponentes: 2 + (−5) = −3, y 3⁻³ = 1/3³ = 1/27.' },
+          { q: 'Al extraer factores de √48 se obtiene:', options: ['2√12', '4√3', '3√16', '8√6'], answer: 1, exp: '48 = 16 · 3 = 4² · 3, por lo que √48 = 4√3.' },
+          { q: '¿Cuánto vale 2√5 + 3√20 − √45?', options: ['4√5', '5√5', '11√5', '2√5'], answer: 1, exp: '3√20 = 3·2√5 = 6√5 y √45 = 3√5. Entonces 2√5 + 6√5 − 3√5 = 5√5.' },
+          { q: 'Al racionalizar 10 / √5 se obtiene:', options: ['2√5', '5√2', '10√5', '√2'], answer: 0, exp: '(10·√5) / (√5·√5) = 10√5 / 5 = 2√5.' },
+          { q: '¿Cuál es el valor de log₂(1/8)?', options: ['3', '−3', '1/3', '−4'], answer: 1, exp: 'Porque 2⁻³ = 1/2³ = 1/8.' },
+          { q: 'Si log(x) = 2 y log(y) = 3, ¿cuánto vale log(x² / y)?', options: ['1', '7', '4/3', '−1'], answer: 0, exp: 'log(x² / y) = 2·log(x) − log(y) = 2·2 − 3 = 4 − 3 = 1.' },
+          { q: 'En notación científica, 0,00042 se escribe como:', options: ['42 · 10⁻⁵', '4,2 · 10⁻⁴', '0,42 · 10⁻³', '4,2 · 10⁴'], answer: 1, exp: 'La mantisa debe estar entre 1 y 10: desplazamos la coma 4 lugares a la derecha → 4,2 · 10⁻⁴.' },
+          { q: '¿Cuánto vale 8^(2/3)?', options: ['2', '4', '16/3', '6'], answer: 1, exp: '8^(2/3) = (∛8)² = 2² = 4.' }
+        ]
+      },
+      {
+        id: 'algebra',
+        number: 2,
+        title: 'Álgebra',
+        subtitle: 'Polinomios, Ruffini, ecuaciones, sistemas e inecuaciones',
+        icon: 'x²',
+        pages: [
+          {
+            title: 'Polinomios e identidades notables',
+            explanation: 'Un polinomio es una suma finita de monomios. Las identidades notables permiten desarrollar y factorizar binomios de forma rápida sin multiplicar término a término.',
+            formula: '(a + b)² = a² + 2ab + b² &nbsp;|&nbsp; (a − b)² = a² − 2ab + b² &nbsp;|&nbsp; (a + b)(a − b) = a² − b²',
+            exampleTitle: 'Desarrolla (2x − 3)²',
+            exampleSteps: [
+              'Identificamos a = 2x y b = 3.',
+              'Aplicamos la fórmula: (2x)² − 2·(2x)·3 + 3².',
+              'Simplificamos: <strong>4x² − 12x + 9</strong>.'
+            ]
+          },
+          {
+            title: 'División de polinomios y regla de Ruffini',
+            explanation: 'Cuando dividimos un polinomio P(x) entre un binomio de la forma (x − a), podemos usar la regla de Ruffini, que trabaja únicamente con los coeficientes del dividendo (poniendo 0 si falta algún grado).',
+            formula: 'P(x) = D(x) · C(x) + R(x) &nbsp;&nbsp;con&nbsp;&nbsp; grado(R) < grado(D)',
+            exampleTitle: 'Divide (x³ − 2x + 4) entre (x − 2)',
+            exampleSteps: [
+              'Escribimos los coeficientes: <strong>1, 0, −2, 4</strong> y la raíz <strong>a = 2</strong>.',
+              'Bajamos el 1 → 1·2=2 → 0+2=2 → 2·2=4 → −2+4=2 → 2·2=4 → 4+4=8.',
+              'Cociente: <strong>C(x) = x² + 2x + 2</strong>, Resto: <strong>R = 8</strong>.'
+            ]
+          },
+          {
+            title: 'Teorema del resto y del factor',
+            explanation: 'El resto de dividir P(x) entre (x − a) coincide exactamente con el valor numérico P(a). Por tanto, (x − a) es un factor de P(x) si y solo si P(a) = 0 (a es una raíz).',
+            formula: 'R = P(a) &nbsp;&nbsp;|&nbsp;&nbsp; (x − a) divide a P(x) ⇔ P(a) = 0',
+            exampleTitle: 'Comprueba si (x + 1) es factor de x³ + 2x² − 5x − 6',
+            exampleSteps: [
+              'Para (x + 1), tomamos <strong>a = −1</strong>.',
+              'Sustituimos: P(−1) = (−1)³ + 2(−1)² − 5(−1) − 6 = −1 + 2 + 5 − 6 = <strong>0</strong>.',
+              'Como el resto es 0, <strong>(x + 1) SÍ es factor</strong>.'
+            ]
+          },
+          {
+            title: 'Factorización de polinomios',
+            explanation: 'Factorizar un polinomio es expresarlo como producto de factores irreducibles. El orden ideal es: 1) sacar factor común, 2) buscar identidades notables, 3) aplicar Ruffini con los divisores del término independiente.',
+            formula: 'P(x) = a · (x − x₁)(x − x₂)···(x − xₙ)',
+            exampleTitle: 'Factoriza x³ − 4x',
+            exampleSteps: [
+              'Sacamos factor común x: x(x² − 4).',
+              'Reconocemos diferencia de cuadrados: x² − 4 = (x − 2)(x + 2).',
+              'Factorización final: <strong>x(x − 2)(x + 2)</strong>.'
+            ]
+          },
+          {
+            title: 'Fracciones algebraicas',
+            explanation: 'Son cocientes de polinomios P(x)/Q(x). Para simplificarlas se factoriza numerador y denominador y se cancelan los factores comunes. Para sumarlas o restarlas se usa el m.c.m. de los denominadores.',
+            formula: '<span class="frac"><span class="num">x² − 9</span><span class="den">x² − 3x</span></span> = <span class="frac"><span class="num">(x − 3)(x + 3)</span><span class="den">x(x − 3)</span></span> = <span class="frac"><span class="num">x + 3</span><span class="den">x</span></span>',
+            exampleTitle: 'Simplifica (x² − 1) / (x² + 2x + 1)',
+            exampleSteps: [
+              'Numerador: (x − 1)(x + 1).',
+              'Denominador: (x + 1)².',
+              'Cancelamos un factor (x + 1): <strong>(x − 1) / (x + 1)</strong>.'
+            ]
+          },
+          {
+            title: 'Ecuaciones de segundo grado',
+            explanation: 'Tienen la forma ax² + bx + c = 0 (a ≠ 0). El discriminante Δ = b² − 4ac indica cuántas soluciones reales tiene: 2 distintas si Δ > 0, 1 doble si Δ = 0, y ninguna real si Δ < 0.',
+            formula: 'x = <span class="frac"><span class="num">−b ± √(b² − 4ac)</span><span class="den">2a</span></span>',
+            exampleTitle: 'Resuelve x² − 5x + 6 = 0',
+            exampleSteps: [
+              'a = 1, b = −5, c = 6. Discriminante: Δ = (−5)² − 4·1·6 = 25 − 24 = 1.',
+              'x = (5 ± √1) / 2 = (5 ± 1) / 2.',
+              'Soluciones: <strong>x₁ = 3</strong> y <strong>x₂ = 2</strong>.'
+            ]
+          },
+          {
+            title: 'Ecuaciones bicuadradas',
+            explanation: 'Son ecuaciones de cuarto grado con solo exponentes pares: ax⁴ + bx² + c = 0. Se resuelven haciendo el cambio de variable t = x², obteniendo una ecuación de 2º grado en t.',
+            formula: 'ax⁴ + bx² + c = 0 &nbsp;→&nbsp; cambio t = x² &nbsp;→&nbsp; at² + bt + c = 0',
+            exampleTitle: 'Resuelve x⁴ − 5x² + 4 = 0',
+            exampleSteps: [
+              'Hacemos t = x² → t² − 5t + 4 = 0.',
+              'Resolvemos en t: t₁ = 4 y t₂ = 1.',
+              'Deshacemos el cambio: x = ±√4 = ±2 y x = ±√1 = ±1. Soluciones: <strong>−2, −1, 1, 2</strong>.'
+            ]
+          },
+          {
+            title: 'Ecuaciones racionales e irracionales',
+            explanation: 'En las racionales multiplicamos por el m.c.m. de los denominadores (recordando descartar valores que anulen el denominador). En las irracionales aislamos la raíz y elevamos ambos miembros al cuadrado. ¡Siempre hay que comprobar las soluciones!',
+            formula: '√A = B &nbsp;⇒&nbsp; A = B² &nbsp;&nbsp;(comprobar en la ecuación original)',
+            exampleTitle: 'Resuelve √(2x + 3) = 3',
+            exampleSteps: [
+              'Elevamos al cuadrado: 2x + 3 = 9.',
+              'Despejamos: 2x = 6 → x = 3.',
+              'Comprobamos: √(2·3 + 3) = √9 = 3 ✓. Solución válida: <strong>x = 3</strong>.'
+            ]
+          },
+          {
+            title: 'Sistemas de ecuaciones lineales y no lineales',
+            explanation: 'Un sistema lineal 2×2 puede resolverse por sustitución, igualación o reducción. Si alguna ecuación es de segundo grado (no lineal), el método más habitual es despejar una incógnita en la lineal y sustituir en la otra.',
+            formula: 'Compatible determinado (1 sol.) · Indeterminado (∞ sol.) · Incompatible (0 sol.)',
+            exampleTitle: 'Resuelve { x + y = 5 ; x² − y = 1 }',
+            exampleSteps: [
+              'Despejamos y = 5 − x de la primera ecuación.',
+              'Sustituimos: x² − (5 − x) = 1 → x² + x − 6 = 0.',
+              'Soluciones: x = 2 (y = 3) y x = −3 (y = 8). Pares: <strong>(2, 3) y (−3, 8)</strong>.'
+            ]
+          },
+          {
+            title: 'Inecuaciones de primer y segundo grado',
+            explanation: 'En una inecuación, si multiplicamos o dividimos por un número negativo, el sentido de la desigualdad se invierte. Para las de 2º grado se hallan las raíces y se estudia el signo en cada intervalo.',
+            formula: 'Si k < 0 y a < b &nbsp;⇒&nbsp; k·a > k·b',
+            exampleTitle: 'Resuelve x² − 4 > 0',
+            exampleSteps: [
+              'Raíces de x² − 4 = 0: x = −2 y x = 2.',
+              'Estudiamos el signo en (−∞, −2), (−2, 2) y (2, +∞): positivo, negativo, positivo.',
+              'Solución: <strong>(−∞, −2) ∪ (2, +∞)</strong>.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'El desarrollo de (3x − 2)² es:', options: ['9x² − 4', '9x² − 6x + 4', '9x² − 12x + 4', '3x² − 12x + 4'], answer: 2, exp: '(3x)² − 2·(3x)·2 + 2² = 9x² − 12x + 4.' },
+          { q: 'El resto de dividir P(x) = x³ − 2x² + 5 entre (x − 2) es:', options: ['5', '−5', '13', '1'], answer: 0, exp: 'Por el teorema del resto: P(2) = 2³ − 2(2²) + 5 = 8 − 8 + 5 = 5.' },
+          { q: 'Al factorizar x² − 7x + 12 se obtiene:', options: ['(x − 3)(x + 4)', '(x − 3)(x − 4)', '(x + 3)(x + 4)', '(x − 6)(x − 2)'], answer: 1, exp: 'Buscamos dos números que sumen −7 y multipliquen +12: −3 y −4.' },
+          { q: '¿Cuántas soluciones reales tiene la ecuación x² + 4x + 5 = 0?', options: ['Dos distintas', 'Una doble', 'Ninguna', 'Infinitas'], answer: 2, exp: 'El discriminante es Δ = 4² − 4·1·5 = 16 − 20 = −4 < 0, no hay soluciones reales.' },
+          { q: 'Las soluciones reales de la ecuación bicuadrada x⁴ − 13x² + 36 = 0 son:', options: ['±2 y ±3', '2 y 3', '±4 y ±9', '±6'], answer: 0, exp: 'Con t = x², t² − 13t + 36 = 0 da t = 4 y t = 9. Por tanto x = ±2 y x = ±3.' },
+          { q: 'Al resolver −2x + 6 ≤ 10 se obtiene:', options: ['x ≤ −2', 'x ≥ −2', 'x ≤ 2', 'x ≥ 2'], answer: 1, exp: '−2x ≤ 4. Al dividir por −2 se invierte la desigualdad: x ≥ −2.' },
+          { q: 'Al simplificar (x² − 4) / (x + 2) queda:', options: ['x + 2', 'x − 2', 'x − 4', '1 / (x − 2)'], answer: 1, exp: 'x² − 4 = (x − 2)(x + 2). Cancelando (x + 2) resulta x − 2.' },
+          { q: 'La solución del sistema { 2x + y = 7 ; x − y = 2 } es:', options: ['x = 3, y = 1', 'x = 2, y = 3', 'x = 1, y = 5', 'x = 4, y = −1'], answer: 0, exp: 'Sumando ambas ecuaciones: 3x = 9 → x = 3. Entonces y = 3 − 2 = 1.' },
+          { q: '¿Qué valor NO puede tomar x en la fracción algebraica 5 / (x² − 9)?', options: ['x = 0', 'x = 5', 'x = ±3', 'x = −9'], answer: 2, exp: 'El denominador se anula cuando x² − 9 = 0, es decir, x = 3 o x = −3.' },
+          { q: 'En la ecuación √(x + 2) = x, ¿cuál es la solución válida?', options: ['x = −1', 'x = 2', 'x = −1 y x = 2', 'Ninguna'], answer: 1, exp: 'x + 2 = x² → x² − x − 2 = 0 → x = 2 y x = −1. Al comprobar, √(−1+2) = 1 ≠ −1 (no vale). Solo vale x = 2.' }
+        ]
+      },
+      {
+        id: 'geometria',
+        number: 3,
+        title: 'Geometría y Trigonometría',
+        subtitle: 'Semejanza, razones trigonométricas, triángulos y vectores',
+        icon: '△',
+        pages: [
+          {
+            title: 'Semejanza y razón de semejanza',
+            explanation: 'Dos figuras son semejantes si tienen la misma forma (ángulos iguales) y sus lados son proporcionales con una razón de semejanza k. Las áreas varían con k² y los volúmenes con k³.',
+            formula: 'L\' / L = k &nbsp;|&nbsp; A\' / A = k² &nbsp;|&nbsp; V\' / V = k³',
+            exampleTitle: 'Cálculo de área por semejanza',
+            exampleSteps: [
+              'Dos triángulos semejantes tienen razón de semejanza <strong>k = 3</strong>.',
+              'Si el pequeño tiene área 10 cm², el grande tendrá: 10 · 3² = 10 · 9 = <strong>90 cm²</strong>.'
+            ]
+          },
+          {
+            title: 'Teorema de Tales',
+            explanation: 'Si varias rectas paralelas cortan a dos rectas secantes, los segmentos determinados en una de ellas son proporcionales a los segmentos correspondientes en la otra.',
+            formula: '<span class="frac"><span class="num">AB</span><span class="den">A\'B\'</span></span> = <span class="frac"><span class="num">BC</span><span class="den">B\'C\'</span></span> = <span class="frac"><span class="num">AC</span><span class="den">A\'C\'</span></span>',
+            exampleTitle: 'Halla la sombra de un árbol',
+            exampleSteps: [
+              'Un palo de 2 m da una sombra de 1,5 m. A la misma hora, un árbol da 6 m de sombra.',
+              'Proporción: h / 6 = 2 / 1,5 → h = (2 · 6) / 1,5 = <strong>8 m</strong>.'
+            ]
+          },
+          {
+            title: 'Teoremas de Pitágoras, de la altura y del cateto',
+            explanation: 'En un triángulo rectángulo, el teorema de Pitágoras relaciona los catetos con la hipotenusa. Al trazar la altura h sobre la hipotenusa a, quedan dos proyecciones m y n.',
+            formula: 'a² = b² + c² &nbsp;|&nbsp; h² = m · n &nbsp;|&nbsp; b² = a · m',
+            exampleTitle: 'Halla la altura sobre la hipotenusa',
+            exampleSteps: [
+              'Las proyecciones de los catetos sobre la hipotenusa miden m = 4 cm y n = 9 cm.',
+              'h² = 4 · 9 = 36 → h = √36 = <strong>6 cm</strong>.'
+            ]
+          },
+          {
+            title: 'Grados y radianes',
+            explanation: 'El radián es la unidad de ángulo en el Sistema Internacional: un ángulo de 180° equivale exactamente a π radianes (una vuelta completa son 360° = 2π rad).',
+            formula: '180° = π rad &nbsp;&nbsp;⇒&nbsp;&nbsp; α(rad) = α(°) · <span class="frac"><span class="num">π</span><span class="den">180°</span></span>',
+            exampleTitle: 'Convierte 60° a radianes',
+            exampleSteps: [
+              '60° · (π / 180°) = 60π / 180.',
+              'Simplificamos dividiendo por 60: <strong>π/3 rad</strong>.'
+            ]
+          },
+          {
+            title: 'Razones trigonométricas en triángulos rectángulos',
+            explanation: 'Para un ángulo agudo α de un triángulo rectángulo, el seno, el coseno y la tangente solo dependen del ángulo y no del tamaño del triángulo.',
+            formula: 'sen(α) = <span class="frac"><span class="num">cat. opuesto</span><span class="den">hipotenusa</span></span> &nbsp;|&nbsp; cos(α) = <span class="frac"><span class="num">cat. contiguo</span><span class="den">hipotenusa</span></span> &nbsp;|&nbsp; tg(α) = <span class="frac"><span class="num">cat. opuesto</span><span class="den">cat. contiguo</span></span>',
+            exampleTitle: 'Calcula las razones del triángulo 3-4-5',
+            exampleSteps: [
+              'Sea α el ángulo opuesto al cateto 3 (contiguo 4, hipotenusa 5).',
+              'sen(α) = <strong>3/5 = 0,6</strong> · cos(α) = <strong>4/5 = 0,8</strong> · tg(α) = <strong>3/4 = 0,75</strong>.'
+            ]
+          },
+          {
+            title: 'Identidades trigonométricas fundamentales',
+            explanation: 'Estas igualdades se cumplen para cualquier ángulo α y permiten calcular el resto de razones trigonométricas conociendo solo una y el cuadrante en el que está el ángulo.',
+            formula: 'sen²(α) + cos²(α) = 1 &nbsp;|&nbsp; tg(α) = <span class="frac"><span class="num">sen(α)</span><span class="den">cos(α)</span></span> &nbsp;|&nbsp; 1 + tg²(α) = <span class="frac"><span class="num">1</span><span class="den">cos²(α)</span></span>',
+            exampleTitle: 'Halla cos(α) si sen(α) = 3/5 (α agudo)',
+            exampleSteps: [
+              'cos²(α) = 1 − (3/5)² = 1 − 9/25 = 16/25.',
+              'Como α es agudo (1er cuadrante), cos(α) > 0 → <strong>cos(α) = 4/5</strong>.'
+            ]
+          },
+          {
+            title: 'Ángulos notables y circunferencia goniométrica',
+            explanation: 'La circunferencia goniométrica (radio 1) define el seno como la ordenada (y) y el coseno como la abscisa (x) en los cuatro cuadrantes. Signos: Q1 (+,+), Q2 (−,+), Q3 (−,−), Q4 (+,−).',
+            formula: '30°: sen=½, cos=√3/2 &nbsp;|&nbsp; 45°: sen=cos=√2/2, tg=1 &nbsp;|&nbsp; 60°: sen=√3/2, cos=½',
+            exampleTitle: 'Signo en el segundo cuadrante (90° < α < 180°)',
+            exampleSteps: [
+              'En el 2º cuadrante, x < 0 e y > 0.',
+              'Por tanto: <strong>sen(α) > 0</strong>, <strong>cos(α) < 0</strong> y <strong>tg(α) < 0</strong>.'
+            ]
+          },
+          {
+            title: 'Resolución de triángulos rectángulos',
+            explanation: 'Resolver un triángulo consiste en hallar sus 3 lados y sus 3 ángulos. Si conocemos un ángulo agudo y un lado, usamos seno, coseno o tangente; si conocemos dos lados, Pitágoras y las razones inversas.',
+            formula: 'α + β = 90° &nbsp;&nbsp;|&nbsp;&nbsp; c = a·sen(α) &nbsp;&nbsp;|&nbsp;&nbsp; b = a·cos(α)',
+            exampleTitle: 'Escalera de 5 m apoyada en una pared con ángulo de 60°',
+            exampleSteps: [
+              'La altura h que alcanza la escalera es el cateto opuesto a 60°.',
+              'h = 5 · sen(60°) = 5 · (√3 / 2) ≈ <strong>4,33 m</strong>.'
+            ]
+          },
+          {
+            title: 'Vectores en el plano: coordenadas y módulo',
+            explanation: 'Un vector AB va del origen A al extremo B. Sus coordenadas son B − A. El módulo de un vector es su longitud, calculada con el teorema de Pitágoras.',
+            formula: 'v⃗ = AB = (x₂ − x₁, y₂ − y₁) &nbsp;&nbsp;|&nbsp;&nbsp; |v⃗| = √(v₁² + v₂²)',
+            exampleTitle: 'Vector y módulo entre A(1, 2) y B(4, 6)',
+            exampleSteps: [
+              'Coordenadas: AB = (4 − 1, 6 − 2) = <strong>(3, 4)</strong>.',
+              'Módulo: |AB| = √(3² + 4²) = √25 = <strong>5</strong>.'
+            ]
+          },
+          {
+            title: 'Operaciones con vectores y ecuación de la recta',
+            explanation: 'Los vectores se suman componente a componente y se multiplican por un escalar k. Una recta en el plano queda determinada por un punto A(x₀, y₀) y un vector director v⃗(v₁, v₂), con pendiente m = v₂/v₁.',
+            formula: 'u⃗ + v⃗ = (u₁ + v₁, u₂ + v₂) &nbsp;|&nbsp; Ec. continua: <span class="frac"><span class="num">x − x₀</span><span class="den">v₁</span></span> = <span class="frac"><span class="num">y − y₀</span><span class="den">v₂</span></span>',
+            exampleTitle: 'Suma u⃗(2, −1) + 3·v⃗(1, 2)',
+            exampleSteps: [
+              'Calculamos 3·v⃗ = (3, 6).',
+              'Sumamos: (2 + 3, −1 + 6) = <strong>(5, 5)</strong>.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'Si dos cuadrados tienen razón de semejanza k = 4, ¿en qué proporción están sus áreas?', options: ['4', '8', '16', '64'], answer: 2, exp: 'Las áreas varían con el cuadrado de la razón de semejanza: k² = 4² = 16.' },
+          { q: '¿A cuántos grados equivalen π/6 radianes?', options: ['15°', '30°', '45°', '60°'], answer: 1, exp: 'π rad = 180°, por lo que π/6 = 180°/6 = 30°.' },
+          { q: '¿Cuál es el valor exacto de tg(45°)?', options: ['0', '1/2', '√2/2', '1'], answer: 3, exp: 'sen(45°) = cos(45°) = √2/2, por tanto tg(45°) = 1.' },
+          { q: 'Si sen(α) = 0,6 y α es agudo, ¿cuánto vale cos(α)?', options: ['0,4', '0,8', '0,36', '0,64'], answer: 1, exp: 'cos(α) = √(1 − 0,6²) = √(1 − 0,36) = √0,64 = 0,8.' },
+          { q: 'En el tercer cuadrante (180° < α < 270°), ¿qué signos tienen sen(α), cos(α) y tg(α)?', options: ['+, +, +', '−, +, −', '−, −, +', '+, −, −'], answer: 2, exp: 'En el 3er cuadrante tanto x (coseno) como y (seno) son negativos, y su cociente (tangente) es positivo.' },
+          { q: '¿Cuál es el módulo del vector v⃗ = (−3, 4)?', options: ['1', '5', '7', '25'], answer: 1, exp: '|v⃗| = √((−3)² + 4²) = √(9 + 16) = √25 = 5.' },
+          { q: 'Dados A(2, 1) y B(5, 7), las coordenadas del vector AB son:', options: ['(7, 8)', '(3, 6)', '(−3, −6)', '(3, 8)'], answer: 1, exp: 'AB = B − A = (5 − 2, 7 − 1) = (3, 6).' },
+          { q: 'Una pendiente m = 2/3 corresponde al vector director:', options: ['(2, 3)', '(3, 2)', '(−2, 3)', '(3, −2)'], answer: 1, exp: 'm = v₂ / v₁, así que para v⃗ = (3, 2) la pendiente es 2/3.' },
+          { q: 'Un triángulo rectángulo tiene catetos 6 y 8. ¿Cuánto mide su hipotenusa?', options: ['10', '12', '14', '√28'], answer: 0, exp: 'Por Pitágoras: a = √(6² + 8²) = √(36 + 64) = √100 = 10.' },
+          { q: 'La suma de los vectores u⃗(4, −2) y v⃗(−1, 5) es:', options: ['(5, −7)', '(3, 3)', '(3, −3)', '(−4, −10)'], answer: 1, exp: '(4 + (−1), −2 + 5) = (3, 3).' }
+        ]
+      },
+      {
+        id: 'funciones',
+        number: 4,
+        title: 'Funciones',
+        subtitle: 'Dominio, monotonía, lineales, cuadráticas, racionales y exponenciales',
+        icon: 'f(x)',
+        pages: [
+          {
+            title: 'Concepto de función, dominio y recorrido',
+            explanation: 'Una función f asigna a cada valor x de su dominio un único valor y = f(x) de su recorrido. El dominio Dom(f) son todos los valores de x para los que existe imagen real.',
+            formula: 'y = f(x) &nbsp;|&nbsp; Restricciones típicas: denominador ≠ 0, radicando par ≥ 0, argumento log > 0',
+            exampleTitle: 'Halla el dominio de f(x) = √(x − 3)',
+            exampleSteps: [
+              'El interior de una raíz cuadrada debe ser mayor o igual que cero.',
+              'x − 3 ≥ 0 → x ≥ 3.',
+              'Dominio: <strong>Dom(f) = [3, +∞)</strong>.'
+            ]
+          },
+          {
+            title: 'Puntos de corte con los ejes y signo',
+            explanation: 'Los cortes con el eje Y se obtienen haciendo x = 0 (como máximo hay uno). Los cortes con el eje X (ceros o raíces) se obtienen resolviendo f(x) = 0.',
+            formula: 'Corte eje Y: (0, f(0)) &nbsp;&nbsp;|&nbsp;&nbsp; Corte eje X: f(x) = 0',
+            exampleTitle: 'Cortes de f(x) = 2x − 6',
+            exampleSteps: [
+              'Eje Y (x = 0): f(0) = −6 → punto <strong>(0, −6)</strong>.',
+              'Eje X (y = 0): 2x − 6 = 0 → x = 3 → punto <strong>(3, 0)</strong>.'
+            ]
+          },
+          {
+            title: 'Continuidad y discontinuidades',
+            explanation: 'Intuitivamente, una función es continua si su gráfica puede dibujarse sin levantar el lápiz del papel. Las discontinuidades más comunes en 4º ESO son de salto finito, de salto infinito (asíntotas) y evitables.',
+            formula: 'Continua en x = a si no presenta saltos, agujeros ni asíntotas en ese punto.',
+            exampleTitle: '¿Dónde es discontinua f(x) = 1 / (x − 2)?',
+            exampleSteps: [
+              'El denominador se anula en x = 2.',
+              'Presenta una <strong>discontinuidad de salto infinito</strong> (asíntota vertical) en <strong>x = 2</strong>.'
+            ]
+          },
+          {
+            title: 'Monotonía: crecimiento, decrecimiento y extremos',
+            explanation: 'Una función crece si al aumentar x aumenta y, y decrece si al aumentar x disminuye y. Donde pasa de crecer a decrecer hay un máximo relativo, y donde pasa de decrecer a crecer hay un mínimo relativo.',
+            formula: 'Creciente: x₁ < x₂ ⇒ f(x₁) < f(x₂) &nbsp;|&nbsp; Decreciente: x₁ < x₂ ⇒ f(x₁) > f(x₂)',
+            exampleTitle: 'Estudio de f(x) = x²',
+            exampleSteps: [
+              'Decrece en <strong>(−∞, 0)</strong>.',
+              'Crece en <strong>(0, +∞)</strong>.',
+              'Tiene un <strong>mínimo absoluto en (0, 0)</strong>.'
+            ]
+          },
+          {
+            title: 'Simetría y periodicidad',
+            explanation: 'Una función es par si es simétrica respecto al eje Y, y es impar si es simétrica respecto al origen de coordenadas (0, 0). Es periódica si su gráfica se repite cada cierto intervalo T.',
+            formula: 'Par: f(−x) = f(x) &nbsp;|&nbsp; Impar: f(−x) = −f(x) &nbsp;|&nbsp; Periódica: f(x + T) = f(x)',
+            exampleTitle: 'Estudia la simetría de f(x) = x³ − x',
+            exampleSteps: [
+              'Calculamos f(−x) = (−x)³ − (−x) = −x³ + x = −(x³ − x) = −f(x).',
+              'Por tanto, la función es <strong>impar</strong> (simétrica respecto al origen).'
+            ]
+          },
+          {
+            title: 'Funciones lineales y afines',
+            explanation: 'Su gráfica es una línea recta. La constante m es la pendiente (si m > 0 crece; si m < 0 decrece; si m = 0 es horizontal) y n es la ordenada en el origen (corte con el eje Y).',
+            formula: 'f(x) = m·x + n &nbsp;&nbsp;|&nbsp;&nbsp; m = <span class="frac"><span class="num">y₂ − y₁</span><span class="den">x₂ − x₁</span></span>',
+            exampleTitle: 'Halla la recta que pasa por (0, 2) y (2, 6)',
+            exampleSteps: [
+              'Pendiente: m = (6 − 2) / (2 − 0) = 4 / 2 = 2.',
+              'Como pasa por (0, 2), n = 2. Ecuación: <strong>f(x) = 2x + 2</strong>.'
+            ]
+          },
+          {
+            title: 'Funciones cuadráticas (parábolas)',
+            explanation: 'Su gráfica es una parábola. Si a > 0 las ramas abren hacia arriba (tiene mínimo); si a < 0 abren hacia abajo (tiene máximo). El vértice está en el eje de simetría xᵥ = −b / (2a).',
+            formula: 'f(x) = ax² + bx + c &nbsp;&nbsp;|&nbsp;&nbsp; Vértice: xᵥ = −<span class="frac"><span class="num">b</span><span class="den">2a</span></span>',
+            exampleTitle: 'Vértice de f(x) = x² − 4x + 3',
+            exampleSteps: [
+              'a = 1, b = −4 → xᵥ = −(−4) / (2·1) = 2.',
+              'yᵥ = f(2) = 2² − 4(2) + 3 = 4 − 8 + 3 = −1.',
+              'Vértice: <strong>V(2, −1)</strong> (mínimo, pues a > 0).'
+            ]
+          },
+          {
+            title: 'Funciones racionales y de proporcionalidad inversa',
+            explanation: 'La hipérbola más sencilla es f(x) = k/x. Tiene una asíntota vertical donde se anula el denominador y una asíntota horizontal (y = 0 en el caso básico).',
+            formula: 'f(x) = <span class="frac"><span class="num">k</span><span class="den">x</span></span> &nbsp;(k ≠ 0) &nbsp;|&nbsp; Dom = ℝ − {0}',
+            exampleTitle: 'Asíntotas de f(x) = 3 / (x + 1)',
+            exampleSteps: [
+              'Asíntota vertical: x + 1 = 0 → <strong>x = −1</strong>.',
+              'Asíntota horizontal: cuando x → ±∞, f(x) → <strong>y = 0</strong>.'
+            ]
+          },
+          {
+            title: 'Funciones exponenciales',
+            explanation: 'Tienen la variable x en el exponente. Su dominio es todo ℝ y su imagen es (0, +∞). Todas pasan por (0, 1). Si a > 1 son crecientes; si 0 < a < 1 son decrecientes.',
+            formula: 'f(x) = aˣ &nbsp;&nbsp;(a > 0, a ≠ 1) &nbsp;|&nbsp; Asíntota horizontal: y = 0',
+            exampleTitle: 'Compara f(x) = 2ˣ y g(x) = (1/2)ˣ',
+            exampleSteps: [
+              '<strong>f(x) = 2ˣ</strong> tiene base 2 > 1 → es <strong>creciente</strong>.',
+              '<strong>g(x) = (1/2)ˣ</strong> tiene base 0,5 < 1 → es <strong>decreciente</strong>.'
+            ]
+          },
+          {
+            title: 'Funciones logarítmicas',
+            explanation: 'Son la función inversa de la exponencial. Su dominio es (0, +∞), pasan por el punto (1, 0) y tienen una asíntota vertical en x = 0.',
+            formula: 'f(x) = logₐ(x) &nbsp;&nbsp;(a > 0, a ≠ 1) &nbsp;|&nbsp; Dom = (0, +∞)',
+            exampleTitle: 'Halla el dominio de f(x) = log₂(x − 5)',
+            exampleSteps: [
+              'El argumento del logaritmo debe ser estrictamente positivo.',
+              'x − 5 > 0 → x > 5 → <strong>Dom(f) = (5, +∞)</strong>.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'El dominio de la función f(x) = 1 / (x − 4) es:', options: ['ℝ', 'ℝ − {4}', '(4, +∞)', '[4, +∞)'], answer: 1, exp: 'El denominador se anula en x = 4, así que debe excluirse del dominio.' },
+          { q: 'El punto de corte con el eje Y de f(x) = 3x² − 2x + 7 es:', options: ['(7, 0)', '(0, 7)', '(0, −2)', '(0, 3)'], answer: 1, exp: 'Hacemos x = 0: f(0) = 7, por tanto (0, 7).' },
+          { q: 'Una función que cumple f(−x) = f(x) para todo x es:', options: ['Impar', 'Par', 'Periódica', 'Lineal'], answer: 1, exp: 'Es la definición de función par (simétrica respecto al eje Y).' },
+          { q: 'La pendiente de la recta y = −5x + 3 es:', options: ['3', '−5', '5', '−3'], answer: 1, exp: 'En y = mx + n, la pendiente es el coeficiente m que multiplica a x: −5.' },
+          { q: 'La coordenada x del vértice de la parábola y = 2x² − 8x + 1 es:', options: ['−2', '2', '4', '−4'], answer: 1, exp: 'xᵥ = −b / (2a) = −(−8) / (2·2) = 8 / 4 = 2.' },
+          { q: '¿Por qué punto pasan TODAS las funciones exponenciales de la forma f(x) = aˣ?', options: ['(1, 0)', '(0, 0)', '(0, 1)', '(1, 1)'], answer: 2, exp: 'Porque a⁰ = 1 para cualquier base positiva a.' },
+          { q: 'El dominio de f(x) = ln(x + 2) es:', options: ['(−2, +∞)', '[−2, +∞)', 'ℝ − {−2}', '(2, +∞)'], answer: 0, exp: 'El argumento debe ser estrictamente positivo: x + 2 > 0 → x > −2.' },
+          { q: 'La función f(x) = (0,5)ˣ es:', options: ['Creciente', 'Decreciente', 'Constante', 'Cuadrática'], answer: 1, exp: 'Cuando la base está entre 0 y 1, la función exponencial es decreciente.' },
+          { q: 'La asíntota vertical de f(x) = 4 / (x + 3) está en:', options: ['x = 4', 'y = 3', 'x = −3', 'x = 3'], answer: 2, exp: 'El denominador se hace cero en x = −3.' },
+          { q: 'Si una parábola y = ax² + bx + c tiene a < 0, su vértice es:', options: ['Un mínimo', 'Un máximo', 'Una asíntota', 'Un punto de corte'], answer: 1, exp: 'Si a < 0, las ramas van hacia abajo y el vértice es el punto más alto (máximo).' }
+        ]
+      },
+      {
+        id: 'probabilidad',
+        number: 5,
+        title: 'Probabilidad y Estadística',
+        subtitle: 'Estadística descriptiva, combinatoria, Laplace y probabilidad compuesta',
+        icon: 'P',
+        pages: [
+          {
+            title: 'Variables estadísticas y frecuencias',
+            explanation: 'Las variables pueden ser cualitativas o cuantitativas (discretas o continuas). En una tabla estadística se recogen la frecuencia absoluta (fᵢ), la relativa (hᵢ = fᵢ / N) y las acumuladas (Fᵢ, Hᵢ).',
+            formula: '∑ fᵢ = N &nbsp;&nbsp;|&nbsp;&nbsp; hᵢ = <span class="frac"><span class="num">fᵢ</span><span class="den">N</span></span> &nbsp;&nbsp;|&nbsp;&nbsp; ∑ hᵢ = 1',
+            exampleTitle: 'Frecuencia relativa',
+            exampleSteps: [
+              'En una clase de N = 25 alumnos, 5 sacan sobresaliente (fᵢ = 5).',
+              'hᵢ = 5 / 25 = <strong>0,20 (20%)</strong>.'
+            ]
+          },
+          {
+            title: 'Gráficos estadísticos',
+            explanation: 'Elegimos el gráfico según el tipo de variable: diagrama de barras o sectores para cualitativas y discretas; histograma y polígono de frecuencias para continuas agrupadas en intervalos.',
+            formula: 'Ángulo sector = hᵢ · 360°',
+            exampleTitle: 'Ángulo en un diagrama de sectores',
+            exampleSteps: [
+              'Una categoría representa el 25% del total (hᵢ = 0,25).',
+              'Ángulo del sector: 0,25 · 360° = <strong>90°</strong>.'
+            ]
+          },
+          {
+            title: 'Medidas de centralización: media, mediana y moda',
+            explanation: 'La media (x̄) es el promedio aritmético. La mediana (Me) es el valor central con los datos ordenados. La moda (Mo) es el valor con mayor frecuencia absoluta.',
+            formula: 'x̄ = <span class="frac"><span class="num">∑ xᵢ · fᵢ</span><span class="den">N</span></span>',
+            exampleTitle: 'Datos: 2, 3, 3, 5, 7',
+            exampleSteps: [
+              'Media: x̄ = (2 + 3 + 3 + 5 + 7) / 5 = 20 / 5 = <strong>4</strong>.',
+              'Mediana (valor central): <strong>3</strong>.',
+              'Moda (el más repetido): <strong>3</strong>.'
+            ]
+          },
+          {
+            title: 'Medidas de posición: cuartiles y percentiles',
+            explanation: 'Los cuartiles dividen los datos ordenados en 4 partes iguales: Q₁ (25%), Q₂ (50%, coincide con la mediana) y Q₃ (75%). El recorrido intercuartílico es IQR = Q₃ − Q₁.',
+            formula: 'IQR = Q₃ − Q₁ &nbsp;&nbsp;|&nbsp;&nbsp; Q₂ = Mediana',
+            exampleTitle: 'Cuartiles de 1, 2, 4, 6, 8, 10, 12',
+            exampleSteps: [
+              'Mediana (Q₂): <strong>6</strong>.',
+              'Mitad inferior (1, 2, 4) → Q₁ = <strong>2</strong>.',
+              'Mitad superior (8, 10, 12) → Q₃ = <strong>10</strong>. IQR = 10 − 2 = <strong>8</strong>.'
+            ]
+          },
+          {
+            title: 'Medidas de dispersión: varianza, desviación típica y CV',
+            explanation: 'Miden cuánto se alejan los datos respecto a la media. El coeficiente de variación (CV) permite comparar la dispersión de dos distribuciones con distintas unidades o medias.',
+            formula: 'σ² = <span class="frac"><span class="num">∑ (xᵢ − x̄)² · fᵢ</span><span class="den">N</span></span> &nbsp;|&nbsp; σ = √σ² &nbsp;|&nbsp; CV = <span class="frac"><span class="num">σ</span><span class="den">x̄</span></span>',
+            exampleTitle: 'Desviación típica de 4 y 8',
+            exampleSteps: [
+              'Media: x̄ = (4 + 8) / 2 = 6.',
+              'Varianza: σ² = [(4 − 6)² + (8 − 6)²] / 2 = (4 + 4) / 2 = 4.',
+              'Desviación típica: σ = √4 = <strong>2</strong>.'
+            ]
+          },
+          {
+            title: 'Experimentos aleatorios y espacio muestral',
+            explanation: 'Un experimento es aleatorio si no se puede predecir su resultado con certeza. El espacio muestral (E) es el conjunto de todos los resultados posibles. Un suceso A es un subconjunto de E.',
+            formula: 'Unión: A ∪ B &nbsp;|&nbsp; Intersección: A ∩ B &nbsp;|&nbsp; Contrario: Aᶜ = E − A',
+            exampleTitle: 'Lanzamiento de un dado',
+            exampleSteps: [
+              'Espacio muestral: E = {1, 2, 3, 4, 5, 6}.',
+              'Suceso A = "salir par" = {2, 4, 6}.',
+              'Contrario Aᶜ = "salir impar" = {1, 3, 5}.'
+            ]
+          },
+          {
+            title: 'Regla de Laplace',
+            explanation: 'Cuando todos los sucesos elementales son equiprobables (tienen la misma probabilidad de ocurrir), la probabilidad de un suceso A es el cociente entre casos favorables y casos posibles.',
+            formula: 'P(A) = <span class="frac"><span class="num">Casos favorables</span><span class="den">Casos posibles</span></span> &nbsp;|&nbsp; 0 ≤ P(A) ≤ 1 &nbsp;|&nbsp; P(Aᶜ) = 1 − P(A)',
+            exampleTitle: 'Probabilidad de sacar múltiplo de 3 en un dado',
+            exampleSteps: [
+              'Casos favorables: {3, 6} → 2 casos. Casos posibles: 6.',
+              'P(A) = 2 / 6 = <strong>1/3 ≈ 0,333</strong>.'
+            ]
+          },
+          {
+            title: 'Sucesos compatibles e incompatibles',
+            explanation: 'Dos sucesos son incompatibles si no pueden ocurrir a la vez (A ∩ B = ∅). En general, la probabilidad de la unión suma las probabilidades y resta la intersección para no contarla dos veces.',
+            formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B)',
+            exampleTitle: 'Carta de baraja española (40 cartas)',
+            exampleSteps: [
+              'A = "oros" (10/40), B = "as" (4/40). A ∩ B = "as de oros" (1/40).',
+              'P(A ∪ B) = 10/40 + 4/40 − 1/40 = <strong>13/40</strong>.'
+            ]
+          },
+          {
+            title: 'Probabilidad condicionada y sucesos independientes',
+            explanation: 'P(B | A) es la probabilidad de que ocurra B sabiendo que ya ha ocurrido A. Dos sucesos son independientes si la ocurrencia de uno no afecta a la probabilidad del otro.',
+            formula: 'P(B | A) = <span class="frac"><span class="num">P(A ∩ B)</span><span class="den">P(A)</span></span> &nbsp;|&nbsp; Independientes: P(A ∩ B) = P(A) · P(B)',
+            exampleTitle: 'Dos lanzamientos de una moneda',
+            exampleSteps: [
+              'Son sucesos independientes. P(cara) = 1/2.',
+              'P(dos caras) = (1/2) · (1/2) = <strong>1/4 = 0,25</strong>.'
+            ]
+          },
+          {
+            title: 'Diagramas de árbol y probabilidad compuesta',
+            explanation: 'El diagrama de árbol organiza experimentos en varias etapas. Para calcular la probabilidad de un camino se multiplican las ramas (regla del producto), y si varios caminos llevan al suceso pedido se suman.',
+            formula: 'P(A₁ ∩ A₂) = P(A₁) · P(A₂ | A₁)',
+            exampleTitle: 'Urna con 3 bolas rojas y 2 azules (sin reemplazamiento)',
+            exampleSteps: [
+              'P(1ª roja) = 3/5. Al no devolverla quedan 2 rojas de 4 bolas.',
+              'P(2ª roja | 1ª roja) = 2/4 = 1/2.',
+              'P(dos rojas) = (3/5) · (2/4) = 6/20 = <strong>3/10 = 0,3</strong>.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'La media aritmética de los datos 4, 6, 8, 10, 12 es:', options: ['6', '8', '9', '10'], answer: 1, exp: '(4 + 6 + 8 + 10 + 12) / 5 = 40 / 5 = 8.' },
+          { q: 'La mediana de los datos ordenados 2, 3, 5, 7, 9, 11 es:', options: ['5', '6', '7', '5,5'], answer: 1, exp: 'Al haber un número par de datos (6), la mediana es la media de los dos centrales: (5 + 7) / 2 = 6.' },
+          { q: 'La desviación típica σ es siempre:', options: ['La raíz cuadrada de la varianza', 'El cuadrado de la varianza', 'Igual a la media', 'Negativa'], answer: 0, exp: 'Por definición, σ = √σ².' },
+          { q: 'Si P(A) = 0,35, ¿cuánto vale la probabilidad de su contrario P(Aᶜ)?', options: ['0,35', '0,55', '0,65', '0,75'], answer: 2, exp: 'P(Aᶜ) = 1 − P(A) = 1 − 0,35 = 0,65.' },
+          { q: 'Al lanzar un dado normal, la probabilidad de obtener un número mayor que 4 es:', options: ['1/2', '1/3', '2/3', '1/6'], answer: 1, exp: 'Casos favorables: {5, 6} (2 casos). P = 2/6 = 1/3.' },
+          { q: 'Si dos sucesos A y B son independientes, con P(A) = 0,4 y P(B) = 0,5, entonces P(A ∩ B) es:', options: ['0,9', '0,1', '0,2', '0,45'], answer: 2, exp: 'Si son independientes, P(A ∩ B) = P(A)·P(B) = 0,4 · 0,5 = 0,2.' },
+          { q: 'En una baraja española de 40 cartas, la probabilidad de sacar un rey o un caballo es:', options: ['4/40', '8/40 = 1/5', '12/40', '2/40'], answer: 1, exp: 'Son sucesos incompatibles: 4 reyes + 4 caballos = 8 cartas favorables → 8/40 = 1/5.' },
+          { q: 'Una bolsa tiene 4 bolas verdes y 6 blancas. Sacamos una bola. ¿Cuál es P(verde)?', options: ['0,4', '0,6', '0,25', '0,5'], answer: 0, exp: 'Casos favorables = 4, posibles = 10 → 4/10 = 0,4.' },
+          { q: '¿Qué cuartil coincide siempre con la mediana?', options: ['Q₁', 'Q₂', 'Q₃', 'IQR'], answer: 1, exp: 'El segundo cuartil (Q₂) deja por debajo el 50% de los datos, igual que la mediana.' },
+          { q: 'Si P(A) = 0,5 y P(A ∩ B) = 0,2, ¿cuánto vale P(B | A)?', options: ['0,1', '0,3', '0,4', '0,7'], answer: 2, exp: 'P(B | A) = P(A ∩ B) / P(A) = 0,2 / 0,5 = 0,4.' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO Y PERSISTENCIA (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'sigma4eso_progress_v1';
+
+    let state = {
+      activeTopicId: TOPICS[0].id,
+      activePageIndex: 0, // 0..9 = páginas de teoría, 10 = Test Final
+      progress: {}, // { [topicId]: { passed: bool, bestScore: number } }
+      quizAnswers: {}, // { [topicId]: Array(10) }
+      quizGraded: {}   // { [topicId]: bool }
+    };
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state.progress = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn('No se pudo cargar localStorage:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    function getTopic() {
+      return TOPICS.find(t => t.id === state.activeTopicId) || TOPICS[0];
+    }
+
+    function getTopicProgress(topicId) {
+      return state.progress[topicId] || { passed: false, bestScore: null };
+    }
+
+    // =========================================================================
+    // RENDERIZADO: BARRA DE PROGRESO, SIDEBAR Y CONTENIDO
+    // =========================================================================
+    function renderGlobalProgress() {
+      const total = TOPICS.length;
+      const passedCount = TOPICS.filter(t => getTopicProgress(t.id).passed).length;
+      const percent = Math.round((passedCount / total) * 100);
+
+      document.getElementById('progressLabel').textContent =
+        `${passedCount} / ${total} apartados superados`;
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('globalProgressBar').style.width = `${percent}%`;
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('topicNav');
+      nav.innerHTML = '';
+
+      TOPICS.forEach(topic => {
+        const prog = getTopicProgress(topic.id);
+        const isActive = topic.id === state.activeTopicId;
+
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 ${
+          isActive
+            ? 'bg-[#171a21] border-[#6366f1] shadow-md shadow-indigo-500/10'
+            : 'bg-transparent border-transparent hover:bg-[#171a21]/60 hover:border-[#262b36]'
+        }`;
+
+        const badgeHTML = prog.passed
+          ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">Aprobado · ${prog.bestScore}/10</span>`
+          : prog.bestScore !== null
+          ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#ef4444]/15 text-[#ef4444] border border-[#ef4444]/30">Mejor: ${prog.bestScore}/10</span>`
+          : `<span class="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#1e232d] text-[#94a3b8] border border-[#262b36]">Pendiente</span>`;
+
+        btn.innerHTML = `
+          <div class="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center font-bold text-sm ${
+            prog.passed
+              ? 'bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30'
+              : isActive
+              ? 'bg-[#6366f1]/20 text-[#818cf8] border border-[#6366f1]/40'
+              : 'bg-[#171a21] text-[#94a3b8] border border-[#262b36]'
+          }">${topic.icon}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#94a3b8]">Tema ${topic.number}</span>
+            </div>
+            <p class="text-sm font-semibold text-[#f1f5f9] truncate mt-0.5">${topic.title}</p>
+            <div class="mt-1.5">${badgeHTML}</div>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.activeTopicId = topic.id;
+          state.activePageIndex = 0;
+          closeMobileSidebar();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderPagination(topic) {
+      let pills = '';
+      for (let i = 0; i < 10; i++) {
+        const active = state.activePageIndex === i;
+        pills += `
+          <button data-page="${i}" class="page-pill w-8 h-8 rounded-lg text-xs font-semibold transition border ${
+            active
+              ? 'bg-[#6366f1] text-white border-[#6366f1] shadow-sm shadow-indigo-500/30'
+              : 'bg-[#171a21] text-[#94a3b8] border-[#262b36] hover:border-[#6366f1]/60 hover:text-[#f1f5f9]'
+          }">${i + 1}</button>
+        `;
+      }
+
+      const testActive = state.activePageIndex === 10;
+      const testPill = `
+        <button data-page="10" class="page-pill px-3 h-8 rounded-lg text-xs font-semibold transition border flex items-center gap-1.5 ${
+          testActive
+            ? 'bg-[#38bdf8] text-[#0f1115] border-[#38bdf8] shadow-sm shadow-sky-500/30'
+            : 'bg-[#171a21] text-[#38bdf8] border-[#38bdf8]/40 hover:bg-[#38bdf8]/10'
+        }">
+          <span>Test Final</span>
+        </button>
+      `;
+
+      return `
+        <div class="flex flex-wrap items-center gap-1.5 mb-6">
+          ${pills}
+          ${testPill}
+        </div>
+      `;
+    }
+
+    function renderContent() {
+      const topic = getTopic();
+      const container = document.getElementById('contentContainer');
+      const isTest = state.activePageIndex === 10;
+
+      const headerHTML = `
+        <div class="mb-5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#38bdf8] uppercase tracking-wider">
+            <span>Apartado ${topic.number} de ${TOPICS.length}</span>
+            <span>·</span>
+            <span>${isTest ? 'Evaluación final (10 preguntas)' : `Teoría · Página ${state.activePageIndex + 1} de 10`}</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#f1f5f9] mt-1 tracking-tight">${topic.title}</h2>
+          <p class="text-sm text-[#94a3b8] mt-1">${topic.subtitle}</p>
+        </div>
+        ${renderPagination(topic)}
+      `;
+
+      if (!isTest) {
+        const page = topic.pages[state.activePageIndex];
+        const prevDisabled = state.activePageIndex === 0;
+        const nextIsTest = state.activePageIndex === 9;
+
+        container.innerHTML = `
+          <div class="fade-in">
+            ${headerHTML}
+            <article class="rounded-2xl bg-[#171a21] border border-[#262b36] p-6 sm:p-8 shadow-xl">
+              <div class="flex items-center gap-3 mb-4">
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-[#6366f1]/15 text-[#818cf8] border border-[#6366f1]/30">
+                  Página ${state.activePageIndex + 1}
+                </span>
+                <h3 class="text-xl sm:text-2xl font-bold text-[#f1f5f9]">${page.title}</h3>
+              </div>
+
+              <p class="text-[15px] sm:text-base text-[#cbd5e1] leading-relaxed mb-6">
+                ${page.explanation}
+              </p>
+
+              <!-- Bloque de fórmulas clave -->
+              <div class="mb-6">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8] mb-2">Fórmula / Propiedad clave</p>
+                <div class="math-box px-5 py-4 text-center text-base sm:text-lg text-[#f1f5f9] overflow-x-auto">
+                  ${page.formula}
+                </div>
+              </div>
+
+              <!-- Ejemplo resuelto -->
+              <div class="example-box p-5">
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-[#38bdf8]">Ejemplo resuelto</span>
+                  <span class="text-xs text-[#94a3b8]">— ${page.exampleTitle}</span>
+                </div>
+                <ol class="space-y-2 text-sm text-[#e2e8f0] leading-relaxed list-decimal list-inside">
+                  ${page.exampleSteps.map(step => `<li>${step}</li>`).join('')}
+                </ol>
+              </div>
+            </article>
+
+            <!-- Navegación Inferior -->
+            <div class="mt-6 flex items-center justify-between gap-3">
+              <button id="prevBtn" ${prevDisabled ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold border transition flex items-center gap-2 ${
+                prevDisabled
+                  ? 'opacity-40 cursor-not-allowed bg-[#171a21] border-[#262b36] text-[#94a3b8]'
+                  : 'bg-[#171a21] border-[#262b36] text-[#f1f5f9] hover:border-[#6366f1]'
+              }">
+                ← Anterior
+              </button>
+
+              <span class="text-xs text-[#94a3b8] hidden sm:inline">Página ${state.activePageIndex + 1} / 10</span>
+
+              <button id="nextBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 ${
+                nextIsTest
+                  ? 'bg-[#38bdf8] text-[#0f1115] hover:bg-sky-300 shadow-lg shadow-sky-500/20'
+                  : 'bg-[#6366f1] text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/20'
+              }">
+                ${nextIsTest ? 'Ir al Test Final →' : 'Siguiente →'}
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+          if (state.activePageIndex > 0) {
+            state.activePageIndex--;
+            renderContent();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+        document.getElementById('nextBtn').addEventListener('click', () => {
+          state.activePageIndex++;
+          renderContent();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      } else {
+        renderQuiz(topic, headerHTML, container);
+      }
+
+      // Eventos de selector rápido de página
+      container.querySelectorAll('.page-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activePageIndex = parseInt(btn.getAttribute('data-page'), 10);
+          renderContent();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderQuiz(topic, headerHTML, container) {
+      if (!state.quizAnswers[topic.id]) {
+        state.quizAnswers[topic.id] = Array(topic.quiz.length).fill(null);
+      }
+      const answers = state.quizAnswers[topic.id];
+      const graded = Boolean(state.quizGraded[topic.id]);
+
+      let score = 0;
+      if (graded) {
+        topic.quiz.forEach((item, idx) => {
+          if (answers[idx] === item.answer) score++;
+        });
+      }
+      const passed = score >= 5;
+
+      const resultBanner = graded ? `
+        <div class="mb-6 p-5 sm:p-6 rounded-2xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
+          passed
+            ? 'bg-[#10b981]/10 border-[#10b981]/40'
+            : 'bg-[#ef4444]/10 border-[#ef4444]/40'
+        }">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider ${passed ? 'text-[#10b981]' : 'text-[#ef4444]'}">
+              Resultado del examen
+            </p>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-[#f1f5f9] mt-1">
+              ${score} / 10 — ${passed ? '<span class="text-[#10b981]">¡APROBADO!</span>' : '<span class="text-[#ef4444]">SUSPENSO</span>'}
+            </h3>
+            <p class="text-sm text-[#cbd5e1] mt-1">
+              ${passed
+                ? '¡Enhorabuena! Has superado este apartado y tu barra de progreso global se ha actualizado.'
+                : 'Necesitas al menos un 5/10 para aprobar. Revisa las explicaciones en cada pregunta e inténtalo de nuevo.'}
+            </p>
+          </div>
+          <button id="retryQuizBtnTop" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#171a21] border border-[#262b36] text-[#f1f5f9] hover:border-[#6366f1] transition">
+            Reintentar test
+          </button>
+        </div>
+      ` : '';
+
+      const questionsHTML = topic.quiz.map((item, qIdx) => {
+        const selected = answers[qIdx];
+        const optionsHTML = item.options.map((opt, oIdx) => {
+          let cls = 'bg-[#12151c] border-[#262b36] text-[#e2e8f0] hover:border-[#6366f1]/60';
+          let indicator = '';
+
+          if (!graded) {
+            if (selected === oIdx) {
+              cls = 'bg-[#6366f1]/20 border-[#6366f1] text-white';
+            }
+          } else {
+            if (oIdx === item.answer) {
+              cls = 'bg-[#10b981]/15 border-[#10b981] text-[#10b981] font-semibold';
+              indicator = '✓';
+            } else if (selected === oIdx && selected !== item.answer) {
+              cls = 'bg-[#ef4444]/15 border-[#ef4444] text-[#ef4444]';
+              indicator = '✗';
+            } else {
+              cls = 'bg-[#12151c] border-[#262b36] text-[#94a3b8] opacity-75';
+            }
+          }
+
+          return `
+            <button type="button" data-q="${qIdx}" data-o="${oIdx}" ${graded ? 'disabled' : ''} class="quiz-opt w-full text-left px-4 py-3 rounded-xl border text-sm transition flex items-center justify-between gap-3 ${cls}">
+              <span><strong class="mr-2 opacity-70">${String.fromCharCode(65 + oIdx)})</strong>${opt}</span>
+              ${indicator ? `<span class="font-bold text-base">${indicator}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        const expHTML = graded ? `
+          <div class="mt-3 p-3.5 rounded-xl bg-[#0f1115] border border-[#262b36] text-xs sm:text-sm text-[#cbd5e1]">
+            <span class="font-semibold text-[#38bdf8]">Explicación:</span> ${item.exp}
+          </div>
+        ` : '';
+
+        return `
+          <div class="rounded-2xl bg-[#171a21] border border-[#262b36] p-5 sm:p-6">
+            <p class="text-sm sm:text-base font-semibold text-[#f1f5f9] mb-4">
+              <span class="text-[#6366f1] mr-1.5">${qIdx + 1}.</span>${item.q}
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${optionsHTML}
+            </div>
+            ${expHTML}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="fade-in">
+          ${headerHTML}
+          ${resultBanner}
+          <div class="space-y-4">
+            ${questionsHTML}
+          </div>
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-[#171a21] border border-[#262b36]">
+            <button id="backToTheoryBtn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-[#12151c] border border-[#262b36] text-[#f1f5f9] hover:border-[#6366f1] transition w-full sm:w-auto">
+              ← Volver a la página 10
+            </button>
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+              ${graded
+                ? `<button id="retryQuizBtnBottom" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#6366f1] text-white hover:bg-indigo-500 transition w-full sm:w-auto">Reintentar test</button>`
+                : `<button id="gradeQuizBtn" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-[#6366f1] to-[#38bdf8] text-white hover:opacity-95 shadow-lg shadow-indigo-500/20 transition w-full sm:w-auto">Corregir test</button>`
+              }
+            </div>
+          </div>
+          <p id="quizWarning" class="hidden mt-3 text-center text-xs font-medium text-[#ef4444]">
+            Debes responder todas las preguntas (o puedes pulsar de nuevo si quieres corregir las respondidas).
+          </p>
+        </div>
+      `;
+
+      // Selección de opciones (NO corrige al instante)
+      if (!graded) {
+        container.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qIdx = parseInt(btn.getAttribute('data-q'), 10);
+            const oIdx = parseInt(btn.getAttribute('data-o'), 10);
+            state.quizAnswers[topic.id][qIdx] = oIdx;
+            renderQuiz(topic, headerHTML, container);
+          });
+        });
+
+        document.getElementById('gradeQuizBtn').addEventListener('click', () => {
+          let s = 0;
+          topic.quiz.forEach((item, idx) => {
+            if (state.quizAnswers[topic.id][idx] === item.answer) s++;
+          });
+          state.quizGraded[topic.id] = true;
+
+          const prev = getTopicProgress(topic.id);
+          const newBest = prev.bestScore === null ? s : Math.max(prev.bestScore, s);
+          const newPassed = prev.passed || s >= 5;
+
+          state.progress[topic.id] = { passed: newPassed, bestScore: newBest };
+          saveProgress();
+          renderGlobalProgress();
+          renderSidebar();
+          renderQuiz(topic, headerHTML, container);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      } else {
+        const resetHandler = () => {
+          state.quizAnswers[topic.id] = Array(topic.quiz.length).fill(null);
+          state.quizGraded[topic.id] = false;
+          renderQuiz(topic, headerHTML, container);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        document.getElementById('retryQuizBtnTop').addEventListener('click', resetHandler);
+        document.getElementById('retryQuizBtnBottom').addEventListener('click', resetHandler);
+      }
+
+      document.getElementById('backToTheoryBtn').addEventListener('click', () => {
+        state.activePageIndex = 9;
+        renderContent();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Volver a enlazar los pills de paginación tras re-renderizar el quiz
+      container.querySelectorAll('.page-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activePageIndex = parseInt(btn.getAttribute('data-page'), 10);
+          renderContent();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderAll() {
+      renderGlobalProgress();
+      renderSidebar();
+      renderContent();
+    }
+
+    // =========================================================================
+    // CONTROLES DE INTERFAZ (SIDEBAR MÓVIL Y MODAL DE REINICIO)
+    // =========================================================================
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    function openMobileSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      overlay.classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      overlay.classList.add('hidden');
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      if (sidebar.classList.contains('-translate-x-full')) openMobileSidebar();
+      else closeMobileSidebar();
+    });
+    overlay.addEventListener('click', closeMobileSidebar);
+
+    const resetModal = document.getElementById('resetModal');
+    const openResetModal = () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    };
+    const closeResetModal = () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    };
+
+    document.getElementById('resetProgressBtn').addEventListener('click', openResetModal);
+    document.getElementById('resetProgressBtnMobile').addEventListener('click', openResetModal);
+    document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.progress = {};
+      state.quizAnswers = {};
+      state.quizGraded = {};
+      saveProgress();
+      closeResetModal();
+      renderAll();
+    });
+
+    // Inicializar
+    loadProgress();
+    renderAll();
+  </script>
+</body>
+</html>
